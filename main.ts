@@ -34,6 +34,10 @@ function checkPng(path: string): { width: number; height: number; bytes: number 
   if (data.length > 1048576) {
     throw new Error(`entry.png must be <= 1 MiB, got ${data.length} bytes`);
   }
+  // A whole PNG ends with the IEND chunk; reject truncated files the gate would refuse.
+  if (data.toString("ascii", data.length - 8, data.length - 4) !== "IEND") {
+    throw new Error(`${path} is truncated (no IEND chunk)`);
+  }
   return { width, height, bytes: data.length };
 }
 
